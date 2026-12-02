@@ -1,0 +1,9 @@
+{
+  "name": "lifetime-earnings-tracker",
+  "version": "1.0.0",
+  "description": "Personal lifetime professional earnings ledger with source breakdowns, multi-facet filtering, recurring job range generator, and local JSON persistence.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

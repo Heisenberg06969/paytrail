@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earned — Lifetime Professional Earnings Ledger</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation / Action Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="brandTitle" class="brand-title">Earned</h1>
+          <p id="brandSubtitle" class="brand-sub">Lifetime Career &amp; Work Income Ledger</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="syncBadge" class="sync-badge" title="Persistence status">Connecting…</span>
+
+        <div class="profile-switcher" title="Switch or create user profile">
+          <select id="profileSelect" class="select-compact" aria-label="Active profile"></select>
+          <button type="button" id="newProfileBtn" class="btn btn-ghost btn-sm" title="Create new clean profile for another person">+ Profile</button>
+        </div>
+
+        <div class="segmented-control" role="group" aria-label="Amount display mode">
+          <button type="button" class="seg-btn active" data-amount-mode="gross">Gross</button>
+          <button type="button" class="seg-btn" data-amount-mode="net">Net</button>
+        </div>
+
+        <select id="baseCurrencySelect" class="select-compact" title="Display base currency" aria-label="Base currency"></select>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" class="icon-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" class="icon-svg hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <button type="button" id="openCustomizeBtn" class="btn btn-ghost">Customize Options</button>
+        <button type="button" id="openSettingsBtn" class="btn btn-ghost">Settings &amp; Backup</button>
+        <button type="button" id="openBulkBtn" class="btn btn-secondary">+ Past Job Range</button>
+        <button type="button" id="openAddBtn" class="btn btn-primary">+ Log Earning <kbd class="kbd">N</kbd></button>
+      </div>
+    </header>
+
+    <!-- Empty / Onboarding Banner (shown when 0 entries) -->
+    <section id="emptyBanner" class="empty-banner hidden">
+      <div class="empty-banner-content">
+        <h2>Stop recalculating your career earnings in your head.</h2>
+        <p>Log every salary, freelance invoice, bonus, and side-project payout in one place — then slice and filter by any source, category, or year.</p>
+        <div class="empty-banner-actions">
+          <button type="button" id="emptyAddBtn" class="btn btn-primary">Log Your First Earning</button>
+          <button type="button" id="emptyBulkBtn" class="btn btn-secondary">Import Past Job Months in Bulk</button>
+          <button type="button" id="loadDemoBtn" class="btn btn-ghost">Explore with Sample Career Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero KPI Cards -->
+    <section class="hero-grid" aria-label="Lifetime summary">
+      <article class="card card-hero">
+        <div class="card-header-row">
+          <span class="card-label">Total Lifetime Earnings</span>
+          <span id="heroModeBadge" class="pill pill-accent">Gross · Received + Pending</span>
+        </div>
+        <div class="hero-figure-row">
+          <div id="lifetimeTotalValue" class="hero-number tabular-nums">₹0</div>
+          <div id="filteredDeltaPill" class="filtered-pill hidden"></div>
+        </div>
+        <div class="hero-subrow">
+          <span id="receivedSummaryText" class="muted">₹0 received</span>
+          <span class="dot-sep">•</span>
+          <span id="pendingSummaryText" class="muted">₹0 pending</span>
+          <span class="dot-sep">•</span>
+          <span id="entryCountText" class="muted">0 entries</span>
+        </div>
+        <div class="goal-wrap">
+          <div class="goal-labels">
+            <span id="goalLabelText">Lifetime Target</span>
+            <span id="goalPctText" class="tabular-nums">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="goalProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div id="milestoneChips" class="milestone-row"></div>
+        </div>
+      </article>
+
+      <article class="card stat-card">
+        <span class="card-label">Career Span &amp; Pace</span>
+        <div id="avgAnnualValue" class="stat-number tabular-nums">₹0 / yr</div>
+        <div id="avgMonthlyValue" class="stat-sub tabular-nums">₹0 / mo average</div>
+        <div id="careerSpanText" class="stat-footer muted">No entries logged yet</div>
+      </article>
+
+      <article class="card stat-card">
+        <span class="card-label">Top Income Source</span>
+        <div id="topSourceName" class="stat-number">—</div>
+        <div id="topSourceAmount" class="stat-sub tabular-nums">₹0</div>
+        <div id="topSourceShare" class="stat-footer muted">0% of lifetime earnings</div>
+      </article>
+
+      <article class="card stat-card">
+        <span class="card-label">Peak Earning Year</span>
+        <div id="bestYearLabel" class="stat-number">—</div>
+        <div id="bestYearAmount" class="stat-sub tabular-nums">₹0</div>
+        <div id="bestMonthText" class="stat-footer muted">Best month: —</div>
+      </article>
+    </section>
+
+    <!-- Analytics Row: Source Breakdown + Timeline Chart -->
+    <section class="analytics-grid">
+      <!-- Source Breakdown -->
+      <article class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2>Where Money Came From</h2>
+            <p class="muted small">Click any source to filter your ledger</p>
+          </div>
+          <button type="button" id="manageSourcesBtn" class="btn btn-ghost btn-sm">Manage Sources</button>
+        </div>
+        <div id="sourceBreakdownList" class="source-list"></div>
+      </article>
+
+      <!-- Earnings Timeline Chart -->
+      <article class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2>Earnings Over Time</h2>
+            <p id="chartSubtitle" class="muted small">Yearly breakdown stacked by income source</p>
+          </div>
+          <div class="chart-controls">
+            <div class="segmented-control segmented-sm" role="group" aria-label="Chart granularity">
+              <button type="button" class="seg-btn active" data-chart-granularity="year">Yearly</button>
+              <button type="button" class="seg-btn" data-chart-granularity="month">Monthly</button>
+            </div>
+            <div class="segmented-control segmented-sm" role="group" aria-label="Chart color grouping">
+              <button type="button" class="seg-btn active" data-chart-group="source">By Source</button>
+              <button type="button" class="seg-btn" data-chart-group="category">By Type</button>
+            </div>
+          </div>
+        </div>
+        <div id="timelineChartContainer" class="chart-container"></div>
+        <div id="chartLegend" class="chart-legend"></div>
+      </article>
+    </section>
+
+    <!-- Filter & Search Controls -->
+    <section class="card filter-panel" aria-label="Filter earnings">
+      <div class="filter-top-row">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search title, client/company, tags, notes…" autocomplete="off" />
+        </div>
+
+        <div class="filter-selects">
+          <select id="categoryFilter" class="select-input" aria-label="Filter by work category">
+            <option value="all">All Work Types</option>
+          </select>
+
+          <select id="yearFilter" class="select-input" aria-label="Filter by year">
+            <option value="all">All Years</option>
+          </select>
+
+          <select id="statusFilter" class="select-input" aria-label="Filter by payment status">
+            <option value="all">All Statuses</option>
+            <option value="received">Received Only</option>
+            <option value="pending">Pending Only</option>
+          </select>
+
+          <input id="dateFromFilter" type="date" class="date-input" title="From date" aria-label="From date" />
+          <input id="dateToFilter" type="date" class="date-input" title="To date" aria-label="To date" />
+
+          <select id="sortSelect" class="select-input" aria-label="Sort entries">
+            <option value="date-desc">Newest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="amount-desc">Highest Amount</option>
+            <option value="amount-asc">Lowest Amount</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Source Multi-Select Pills -->
+      <div class="source-pills-row">
+        <span class="filter-label">Sources:</span>
+        <div id="sourceFilterPills" class="pill-wrap"></div>
+      </div>
+
+      <!-- Active Filter Summary Strip -->
+      <div id="filterSummaryStrip" class="filter-summary-strip">
+        <div class="filter-summary-metrics">
+          <span>Showing <strong id="filteredCount">0</strong> entries</span>
+          <span class="dot-sep">•</span>
+          <span>Filtered Total: <strong id="filteredSum" class="tabular-nums">₹0</strong></span>
+          <span class="dot-sep">•</span>
+          <span>Share of Lifetime: <strong id="filteredPct" class="tabular-nums">0%</strong></span>
+          <span class="dot-sep">•</span>
+          <span>Avg / Entry: <strong id="filteredAvg" class="tabular-nums">₹0</strong></span>
+        </div>
+        <button type="button" id="resetFiltersBtn" class="btn btn-ghost btn-sm hidden">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- Earnings Ledger Table -->
+    <section class="card ledger-card" aria-label="Earnings history">
+      <div class="panel-header">
+        <div>
+          <h2>Earnings Ledger</h2>
+          <p class="muted small">Complete record of every paycheck, invoice, bonus, and payout</p>
+        </div>
+        <div class="ledger-actions">
+          <button type="button" id="exportCsvBtn" class="btn btn-ghost btn-sm">Export Filtered CSV</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Work / Description</th>
+              <th>Source</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th class="num-col">Original</th>
+              <th class="num-col">Converted (<span id="tableCurrencyCode">INR</span>)</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody"></tbody>
+        </table>
+      </div>
+      <div id="tableEmptyState" class="table-empty hidden">
+        No earnings match the current filters. Try clearing a filter or logging a new entry.
+      </div>
+    </section>
+  </div>
+
+  <!-- Tooltip for Chart -->
+  <div id="chartTooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+  <!-- Modal: Add / Edit Single Earning -->
+  <dialog id="entryModal" class="modal">
+    <form id="entryForm" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3 id="entryModalTitle">Log Earning</h3>
+        <button type="button" class="btn-close" data-close-modal="entryModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="entryId" />
+
+        <div class="form-grid-2">
+          <div class="field span-2">
+            <label for="entryTitle">Title / What You Earned For *</label>
+            <input id="entryTitle" type="text" required placeholder="e.g., November Salary, Shopify Store Redesign, Q3 Bonus" />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="entrySource">Income Source *</label>
+              <button type="button" id="entryManageSourcesLink" class="link-btn">Edit list</button>
+            </div>
+            <div class="input-with-btn">
+              <select id="entrySource" required></select>
+              <button type="button" id="quickNewSourceBtn" class="btn btn-ghost btn-sm" title="Create new income source" aria-expanded="false">+</button>
+            </div>
+            <div id="quickSourceDrawer" class="quick-drawer hidden">
+              <input id="quickSourceName" type="text" placeholder="New source name…" />
+              <input id="quickSourceColor" type="color" value="#06b6d4" title="Pick color" />
+              <button type="button" id="saveQuickSourceBtn" class="btn btn-primary btn-sm">Add</button>
+              <button type="button" id="cancelQuickSourceBtn" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="entryCategory">Work Type *</label>
+            <div class="input-with-btn">
+              <select id="entryCategory" required></select>
+              <button type="button" id="quickNewCategoryBtn" class="btn btn-ghost btn-sm" title="Create new work type" aria-expanded="false">+</button>
+            </div>
+            <div id="quickCategoryDrawer" class="quick-drawer hidden">
+              <input id="quickCategoryName" type="text" placeholder="New work type…" />
+              <input id="quickCategoryColor" type="color" value="#8b5cf6" title="Pick color" />
+              <button type="button" id="saveQuickCategoryBtn" class="btn btn-primary btn-sm">Add</button>
+              <button type="button" id="cancelQuickCategoryBtn" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="entryAmount">Gross Amount *</label>
+            <input id="entryAmount" type="number" step="0.01" min="0" required placeholder="50000" />
+          </div>
+
+          <div class="field">
+            <label for="entryCurrency">Currency *</label>
+            <select id="entryCurrency"></select>
+          </div>
+
+          <div class="field">
+            <label for="entryDeductions">Tax / Platform Fees (in same currency)</label>
+            <input id="entryDeductions" type="number" step="0.01" min="0" value="0" placeholder="0" />
+          </div>
+
+          <div class="field">
+            <label for="entryExchangeRate">Rate to <span id="entryBaseCurrencyHint">INR</span></label>
+            <input id="entryExchangeRate" type="number" step="0.0001" min="0.0001" required />
+          </div>
+
+          <div class="field">
+            <label for="entryDate">Date Earned / Paid *</label>
+            <input id="entryDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="entryStatus">Status</label>
+            <select id="entryStatus">
+              <option value="received">Received</option>
+              <option value="pending">Pending / Invoiced</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="entryClient">Company / Client Name</label>
+            <input id="entryClient" type="text" placeholder="e.g., Acme Corp, Upwork Client" />
+          </div>
+
+          <div class="field">
+            <label for="entryTags">Tags (comma separated)</label>
+            <input id="entryTags" type="text" placeholder="e.g., react, retainer, remote" />
+          </div>
+
+          <div class="field span-2">
+            <label for="entryNotes">Notes</label>
+            <textarea id="entryNotes" rows="2" placeholder="Optional project details, invoice #, or context"></textarea>
+          </div>
+        </div>
+
+        <div id="entryPreviewBox" class="preview-box">
+          Net Take-Home: <strong id="entryNetPreview">₹0</strong> · Converted (<span id="entryConvCurrency">INR</span>): <strong id="entryConvertedPreview">₹0</strong>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="entryModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Earning</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Bulk / Salary Range Generator -->
+  <dialog id="bulkModal" class="modal">
+    <form id="bulkForm" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Add Past Job / Recurring Income Range</h3>
+        <button type="button" class="btn-close" data-close-modal="bulkModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small" style="margin-bottom: 14px;">
+          Quickly backfill past months of a job or retainer without adding every month by hand.
+        </p>
+
+        <div class="form-grid-2">
+          <div class="field span-2">
+            <label for="bulkTitle">Role / Title Template *</label>
+            <input id="bulkTitle" type="text" required placeholder="e.g., Junior Developer Salary" />
+          </div>
+
+          <div class="field">
+            <label for="bulkSource">Income Source *</label>
+            <select id="bulkSource" required></select>
+          </div>
+
+          <div class="field">
+            <label for="bulkCategory">Work Type *</label>
+            <select id="bulkCategory" required></select>
+          </div>
+
+          <div class="field">
+            <label for="bulkMonthlyGross">Monthly Gross Amount *</label>
+            <input id="bulkMonthlyGross" type="number" step="0.01" min="0" required placeholder="60000" />
+          </div>
+
+          <div class="field">
+            <label for="bulkCurrency">Currency *</label>
+            <select id="bulkCurrency"></select>
+          </div>
+
+          <div class="field">
+            <label for="bulkMonthlyDeductions">Monthly Tax / Deductions</label>
+            <input id="bulkMonthlyDeductions" type="number" step="0.01" min="0" value="0" />
+          </div>
+
+          <div class="field">
+            <label for="bulkClient">Company / Client</label>
+            <input id="bulkClient" type="text" placeholder="e.g., TechCorp India" />
+          </div>
+
+          <div class="field">
+            <label for="bulkStartMonth">Start Month *</label>
+            <input id="bulkStartMonth" type="month" required />
+          </div>
+
+          <div class="field">
+            <label for="bulkEndMonth">End Month *</label>
+            <input id="bulkEndMonth" type="month" required />
+          </div>
+
+          <div class="field span-2">
+            <label for="bulkMode">Generation Mode</label>
+            <select id="bulkMode">
+              <option value="monthly">Create 1 entry per month (best for timeline charts)</option>
+              <option value="lumpsum">Create 1 combined historical entry for the whole range</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="bulkPreviewBox" class="preview-box">
+          Select a start and end month to preview generated entries.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="bulkModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Generate &amp; Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Customize Options (Sources, Work Types, Currencies) -->
+  <dialog id="sourcesModal" class="modal modal-wide">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Customize Your Ledger Options</h3>
+          <p class="muted small" style="margin:2px 0 0;">Tailor income sources, work types, and currencies for your own workflow.</p>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="sourcesModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-tabs" role="tablist" aria-label="Customization sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-custom-tab="sources">Income Sources</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-custom-tab="categories">Work Types</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-custom-tab="currencies">Currencies</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 1: Income Sources -->
+        <div id="tabPanelSources" class="tab-panel">
+          <form id="newSourceForm" class="inline-source-form">
+            <input id="newSourceName" type="text" required placeholder="New source name (e.g., Upwork, Employer B, YouTube)" />
+            <input id="newSourceColor" type="color" value="#06b6d4" title="Pick badge color" />
+            <select id="newSourceDefaultCat" aria-label="Default work type"></select>
+            <button type="submit" class="btn btn-primary btn-sm">Add Source</button>
+          </form>
+          <div id="manageSourcesList" class="manage-sources-list"></div>
+        </div>
+
+        <!-- Tab 2: Work Types -->
+        <div id="tabPanelCategories" class="tab-panel hidden">
+          <form id="newCategoryForm" class="inline-source-form">
+            <input id="newCategoryName" type="text" required placeholder="New work type (e.g., Royalties, Sponsorship, Retainer)" />
+            <input id="newCategoryColor" type="color" value="#8b5cf6" title="Pick color" />
+            <button type="submit" class="btn btn-primary btn-sm">Add Type</button>
+          </form>
+          <div id="manageCategoriesList" class="manage-sources-list"></div>
+        </div>
+
+        <!-- Tab 3: Currencies -->
+        <div id="tabPanelCurrencies" class="tab-panel hidden">
+          <form id="newCurrencyForm" class="inline-currency-form">
+            <input id="newCurrencyCode" type="text" required maxlength="5" placeholder="Code (e.g. JPY, BDT)" style="text-transform:uppercase;" />
+            <input id="newCurrencySymbol" type="text" required maxlength="6" placeholder="Symbol (e.g. ¥, ৳)" />
+            <input id="newCurrencyRate" type="number" step="0.0001" min="0.0001" required placeholder="Rate to base" />
+            <button type="submit" class="btn btn-primary btn-sm">Add Currency</button>
+          </form>
+          <p class="muted small" style="margin:0 0 12px;">Enter how much <strong>1 unit</strong> of this currency equals in your current base currency (<span id="customTabBaseCur">INR</span>).</p>
+          <div id="manageCurrenciesList" class="manage-sources-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="sourcesModal">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Settings & Backup -->
+  <dialog id="settingsModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Settings, Exchange Rates &amp; Backup</h3>
+        <button type="button" class="btn-close" data-close-modal="settingsModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="settingsForm" class="settings-form">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="settingLedgerTitle">Ledger Name / Owner</label>
+              <input id="settingLedgerTitle" type="text" placeholder="Earned" />
+            </div>
+            <div class="field">
+              <label for="settingLedgerSubtitle">Subtitle</label>
+              <input id="settingLedgerSubtitle" type="text" placeholder="Lifetime Career & Work Income Ledger" />
+            </div>
+            <div class="field">
+              <label for="settingBaseCurrency">Base Display Currency</label>
+              <select id="settingBaseCurrency"></select>
+            </div>
+            <div class="field">
+              <label for="settingGoal">Lifetime Target Goal (in base currency)</label>
+              <input id="settingGoal" type="number" min="0" step="1000" />
+            </div>
+            <div class="field span-2">
+              <label for="settingMilestones">Custom Milestones (comma-separated, leave blank for auto-scaled)</label>
+              <input id="settingMilestones" type="text" placeholder="e.g., 100000, 500000, 1000000, 2500000, 5000000" />
+            </div>
+          </div>
+
+          <div class="rates-section">
+            <h4>Default Exchange Rates (1 unit = X in Base Currency)</h4>
+            <div id="ratesGrid" class="rates-grid"></div>
+          </div>
+
+          <div class="backup-section">
+            <h4>Data Backup, Sharing &amp; Reset</h4>
+            <div class="backup-actions">
+              <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Export Full JSON</button>
+              <button type="button" id="exportBlankTemplateBtn" class="btn btn-secondary btn-sm">Export Clean Template (No Entries)</button>
+              <label class="btn btn-secondary btn-sm file-btn">
+                Import JSON Backup
+                <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+              </label>
+              <button type="button" id="settingsLoadDemoBtn" class="btn btn-ghost btn-sm">Load Sample Career Data</button>
+              <button type="button" id="resetDefaultsBtn" class="btn btn-ghost btn-sm">Start Fresh (Generic Defaults)</button>
+              <button type="button" id="clearAllDataBtn" class="btn btn-danger btn-sm">Erase All Entries</button>
+            </div>
+          </div>
+          <div class="modal-footer" style="padding: 16px 0 0; border-top: 1px solid var(--border); margin-top: 16px;">
+            <button type="button" class="btn btn-ghost" data-close-modal="settingsModal">Close</button>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Create New Profile -->
+  <dialog id="newProfileModal" class="modal" style="max-width:440px;">
+    <form id="newProfileForm" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Create Clean User Profile</h3>
+        <button type="button" class="btn-close" data-close-modal="newProfileModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small" style="margin:0 0 12px;">
+          Each profile gets its own clean ledger with generic starter options — your existing Personal Ledger stays untouched.
+        </p>
+        <div class="field">
+          <label for="newProfileNameInput">Person / Profile Name *</label>
+          <input id="newProfileNameInput" type="text" required placeholder="e.g., Alex, Business Ledger, 2026 Freelance" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="newProfileModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create &amp; Switch</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

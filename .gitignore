@@ -1,0 +1,6 @@
+# Personal ledger data & user profiles (never commit personal financial data)
+data/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
