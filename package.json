@@ -1,9 +1,13 @@
 {
-  "name": "lifetime-earnings-tracker",
+  "name": "paytrail",
   "version": "1.0.0",
-  "description": "Personal lifetime professional earnings ledger with source breakdowns, multi-facet filtering, recurring job range generator, and local JSON persistence.",
+  "description": "Local-first lifetime career & work income tracker with customizable sources, work types, currencies, and multi-profile support.",
   "type": "module",
   "scripts": {
     "start": "node server.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Heisenberg06969/paytrail.git"
   }
 }

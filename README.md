@@ -1,28 +1,44 @@
-# Earned — Lifetime Professional Earnings Ledger
+# Paytrail
 
-A clean, local-first lifetime earnings tracker with zero external dependencies. Track salaries, freelance invoices, consulting, bonuses, and side-project payouts with multi-currency conversion, customizable income sources, work types, and multi-profile support.
+**A local-first lifetime career & work income tracker — zero dependencies, zero cloud, 100% yours.**
+
+Track every salary, freelance invoice, consulting retainer, bonus, and side-project payout in one clean dashboard. Built for anyone who wants full control over their income sources, work types, currencies, and exchange rates without spreadsheets or subscriptions.
+
+---
+
+## Quick Start (Under 1 Minute)
+
+**Requirement:** [Node.js](https://nodejs.org/) v18 or newer (no `npm install` needed).
+
+### Option A — Download ZIP (Easiest)
+1. Click the green **`<> Code`** button above → **Download ZIP**.
+2. Extract the folder anywhere on your PC.
+3. Run it:
+   - **Windows:** Double-click `start.bat`
+   - **Mac / Linux:** Open Terminal inside the folder and run `node server.mjs` (or `./start.sh`)
+4. Your browser will open at `http://127.0.0.1:3456`.
+
+### Option B — Clone with Git
+```bash
+git clone https://github.com/Heisenberg06969/paytrail.git
+cd paytrail
+node server.mjs
+```
+Then open `http://127.0.0.1:3456` in your browser.
+
+---
 
 ## Features
+
 - **Fully Customizable Options:** Add, rename, recolor, or remove your own **Income Sources**, **Work Types**, and **Currencies** (with custom exchange rates).
-- **Multi-Profile Support:** Switch between separate ledgers or create clean profiles for different people on the same machine.
-- **Timeline & Source Analytics:** Interactive stacked bar charts (Yearly / Monthly, by Source or Work Type), lifetime goal progress, and milestones.
-- **Bulk Backfill:** Quickly generate past monthly salary/retainer ranges.
-- **Local JSON Persistence + Backups:** Automatically saves to `data/ledger.json` (excluded from Git) with full JSON & filtered CSV export.
+- **Multi-Profile Support:** Switch between separate ledgers or click **`+ Profile`** to create a clean workspace for another person on the same PC.
+- **Gross & Net Toggle:** Switch between gross earnings and net take-home (after taxes/platform fees) across the entire dashboard.
+- **Interactive Analytics:** Stacked timeline charts (Yearly / Monthly, grouped by Source or Work Type), source share bars, and goal milestones.
+- **Past Job Range Backfill:** Generate monthly or lump-sum historical entries for past jobs or retainers in seconds.
+- **Local JSON Persistence & Backups:** Saves automatically to `data/ledger.json` (git-ignored) with one-click JSON backup, clean template export, and filtered CSV export.
 
-## Quick Setup
-Requires **Node.js v18+** (no `npm install` needed).
+---
 
-1. Clone or download this repository:
-   ```bash
-   git clone <your-repo-url>
-   cd lifetime-earnings-tracker
-   ```
-2. Start the app:
-   - **Windows:** Double-click `start.bat` (starts the server and opens your browser).
-   - **Mac / Linux / Terminal:**
-     ```bash
-     node server.mjs
-     ```
-3. Open `http://127.0.0.1:3456` in your browser.
+## Privacy & Data
 
-On first launch, the app automatically creates a clean `data/ledger.json` with generic starter options that you can customize under **Customize Options** and **Settings & Backup**.
+Paytrail runs **100% locally** on `127.0.0.1:3456`. Your financial entries are stored only on your own machine inside the `data/` directory (which is excluded from Git via `.gitignore`).
